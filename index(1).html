@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SABU Network</title>
+<style>
+:root{--pink:#F5A3CF;--white:#FFFFFF;--bg:#111111;--card:#1D1D1D;--gray:#999999;--line:#2e2e2e;--grad:linear-gradient(135deg,#F5A3CF,#ffd0e7);color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:14px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3,.big,.brand{font-family:'Space Grotesk',Inter,system-ui,sans-serif;margin:0}
+.app{max-width:430px;margin:0 auto;padding:14px 16px 100px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.brand{font-weight:700;letter-spacing:.08em}
+.chip{font-size:11px;border:1px solid var(--pink);color:var(--pink);border-radius:99px;padding:2px 9px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:active{transform:scale(.97)}button:focus-visible,input:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.btn{width:100%;padding:14px;border-radius:16px;background:var(--grad);color:var(--bg);font-weight:700;transition:transform .15s,opacity .2s}
+.btn.alt{background:var(--card);color:var(--white);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:default}
+.icon{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.icon img{width:100%;height:100%;object-fit:cover}.push{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:12px}
+.mut{color:var(--gray);font-size:12.5px}.pink{color:var(--pink)}.big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.two>*{margin:0;min-width:0}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.ring{position:relative;width:236px;max-width:100%;margin:4px auto 14px;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+#arc{transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 0 6px #F5A3CF88)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border:0}.row .grow{flex:1;min-width:0}.row b{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:10.5px;border-radius:99px;padding:1px 8px;background:#F5A3CF22;color:var(--pink)}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.code{font-size:24px;letter-spacing:.14em;border:1px dashed var(--pink);border-radius:14px;text-align:center;padding:12px;margin:10px 0;user-select:all}
+input[type=text]{width:100%;background:var(--bg);color:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:6px 0 10px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#181818;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;color:var(--gray);font-size:11.5px}nav button.on{color:var(--pink)}
+.screen{animation:in .28s ease}@keyframes in{from{opacity:.3;transform:translateY(8px)}}
+#sheet{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+#sheet .card{width:100%;max-width:430px;margin:0;border-radius:24px 24px 0 0;animation:in .25s}#sheet .btn{margin-top:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--white);color:var(--bg);border-radius:99px;padding:9px 18px;font-weight:600;z-index:30;max-width:90%;text-align:center}
+#splash{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:14px;z-index:40;animation:out .4s 1s forwards}
+@keyframes out{to{opacity:0;visibility:hidden}}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--pink);animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:24px 0;color:var(--gray)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style></head><body>
+<div class="app"><div class="top"><span id="left"></span><span class="brand" id="title">SABU NETWORK</span><span class="chip">Beta</span><button class="icon push" id="avatar" data-go="profile" aria-label="Profile"></button></div><main id="view"><div class="empty">Loading…</div></main></div>
+<nav id="nav" hidden></nav><div id="sheet" hidden><div class="card" id="sheetbody"></div></div><div id="toast" role="status" hidden></div>
+<script type="module">
+const V_='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+const [{initializeApp},A_,F]=await Promise.all(['app','auth','firestore'].map(m=>import(V_+m+'.js'))).catch(e=>{document.getElementById('view').innerHTML='<div class="empty">Could not load. Check your internet and reload.</div>';throw e});
+const app=initializeApp({apiKey:"AIzaSyDnZwaM_1oQSmaKjC8ncYptgcHfwzlRS1E",authDomain:"sabu-network.firebaseapp.com",projectId:"sabu-network",storageBucket:"sabu-network.firebasestorage.app",messagingSenderId:"924467140712",appId:"1:924467140712:web:0332af4045798bcae4c3dd"});
+const auth=A_.getAuth(app),db=F.getFirestore(app);
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',activity:'M3 12h4l3-8 4 16 3-8h4',friends:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 010 6M18 14c3 0 4 3 4 6',profile:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 4-7 8-7s8 2 8 7',wallet:'M3 7h16a2 2 0 012 2v10H5a2 2 0 01-2-2V6a2 2 0 012-2h12M16 14h1',back:'M15 5l-7 7 7 7',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',check:'M4 12l5 5L20 6',play:'M8 5v14l11-7z',gift:'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S8 2 7 5s5 2 5 2 6 1 5-2-5 2-5 2',next:'M9 5l7 7-7 7'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#F5A3CF"/><path d="M27 13c-3-4-14-4-14 2s14 4 14 10-11 7-15 2" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/></svg>`;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COINS=[['bitcoin','Bitcoin','BTC'],['ethereum','Ethereum','ETH'],['solana','Solana','SOL'],['binancecoin','BNB','BNB'],['the-open-network','Toncoin','TON'],['cosmos','Cosmos','ATOM']];
+let market={},at=0,busy=false,failed=false;
+const spark=(a,up)=>{if(!a||a.length<2)return'<span></span>';const lo=Math.min(...a),r=Math.max(...a)-lo||1;return`<svg width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><polyline fill="none" stroke="${up?'#5fd39a':'#ff6b81'}" stroke-width="1.5" points="${a.map((v,i)=>(i*64/(a.length-1)).toFixed(1)+','+(26-(v-lo)/r*24).toFixed(1)).join(' ')}"/></svg>`};
+function drawMarket(){const box=$('coins');if(!box)return;
+$('mstat').textContent=at?(failed?'Update failed. Last prices from ':'Data by CoinGecko · updated ')+new Date(at).toLocaleTimeString():busy?'Loading live rates…':'Live rates are not available here. No prices are shown.';
+box.innerHTML=COINS.map(([id,n,sym])=>{const c=market[id],up=c&&c.ch>=0;return`<div class="row"><span class="icon pink" style="font-size:11px;font-weight:700">${sym}</span><span class="grow">${n}<br><span class="mut">${sym}</span></span>${c?spark(c.sp,c.sp&&c.sp.at(-1)>=c.sp[0]):''}<span style="text-align:right;min-width:86px">${c?'$'+c.p.toLocaleString('en-US',{maximumFractionDigits:c.p<10?4:2}):'—'}<br><span style="font-size:12px;color:${up?'#5fd39a':'#ff6b81'}">${c?(up?'+':'')+c.ch.toFixed(2)+'% · 24h':''}</span></span></div>`}).join('')}
+async function loadMarket(){if(busy)return;busy=true;drawMarket();try{const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&sparkline=true&ids='+COINS.map(c=>c[0]).join(','));if(!r.ok)throw 0;const d=await r.json();d.forEach(c=>{if(typeof c.current_price==='number')market[c.id]={p:c.current_price,ch:c.price_change_percentage_24h||0,sp:(c.sparkline_in_7d||{}).price}});at=Date.now();failed=false}catch(e){failed=true}busy=false;drawMarket()}
+setInterval(()=>{if(page==='wallet'&&user&&!document.hidden)loadMarket()},60000);
+const $=i=>document.getElementById(i),DAY=864e5,REWARD=2400,fmt=m=>(m/1000).toFixed(3);
+let user=null,data=null,hist=[],page='home',tt,unsub=[],working=false;
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4000)};
+const sheet=h=>{$('sheetbody').innerHTML=h;$('sheet').hidden=false},close=()=>$('sheet').hidden=true;
+const startMs=()=>data&&data.start?data.start.toMillis({serverTimestamps:'estimate'}):0;
+const prog=()=>startMs()?Math.max(0,Math.min(1,(Date.now()-startMs())/DAY)):0;
+const fmtT=ms=>{const x=Math.ceil(ms/1000);return[x/3600,x%3600/60,x%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')};
+const ref=()=>F.doc(db,'users',user.uid);
+const row=(l,sub,right,icon='check')=>`<div class="row"><span class="icon pink">${ic(icon)}</span><span class="grow">${l}<br><span class="mut">${sub}</span></span><span>${right}</span></div>`;
+const list=n=>hist.slice(0,n).map(e=>row('Mining reward',e.at?e.at.toDate().toLocaleString():'just now',`<b class="pink">+${fmt(e.amount)}</b>`)).join('')||'<div class="empty">No rewards yet. Start mining.</div>';
+const menu=(l,go,icon)=>`<button class="row" data-go="${go}"><span class="pink">${ic(icon)}</span><span class="grow">${l}</span><span class="mut">${ic('next')}</span></button>`;
+const text=(...p)=>`<div class="card">${p.map(x=>`<p>${x}</p>`).join('')}</div>`;
+const V={
+home:()=>{const on=!!data.start,ready=prog()>=1;return`<p class="mut" style="margin:0 0 8px">Welcome, <b style="color:#fff">${esc(user.displayName||'Miner')}</b></p>
+<div class="card"><span class="mut">Total mined</span><div class="big">${fmt(data.mined)}</div><span class="mut">SABU points · no monetary value</span></div>
+<div class="card"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2e2e2e" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#F5A3CF" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+<div><span class="mut">${!on?'Ready to mine':ready?'Session complete':'Mining · time left'}</span><span class="big" id="time"></span><b class="pink" id="earn"></b></div></div>
+${!on?'<button class="btn" data-act="start">Start Mining</button>':`<button class="btn" data-act="claim" ${ready?'':'disabled'}>${ready?'Claim 2.400 SABU':'Mining…'}</button>`}
+<div style="height:10px"></div><button class="btn alt" disabled>Boost · coming soon</button></div>
+<div class="card"><h3>Recent activity</h3>${list(3)}</div>`},
+activity:()=>`<div class="card"><h3>Reward history</h3>${list(50)}</div>`,
+wallet:()=>`<div class="card" style="text-align:center"><span class="mut">SABU balance</span><div class="big pink">${fmt(data.mined)}</div><span class="tag">SABU Network coin: Not listed</span></div>
+<div class="card"><h3>Market rates</h3><p class="mut" id="mstat"></p><div class="row"><span class="icon" style="background:var(--pink);color:#111;font-weight:700">S</span><span class="grow">SABU Network<br><span class="mut">SABU</span></span><span style="text-align:right">No price<br><span class="tag">Not listed</span></span></div><div id="coins"></div></div>`,
+friends:()=>'<div class="card empty"><h3>Referrals are coming soon</h3><p>Invite codes and rewards are not active yet.</p></div>',
+profile:()=>`<div class="card" style="text-align:center"><span class="icon pink" style="width:84px;height:84px;margin:auto">${user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:ic('profile')}</span><h2>${esc(user.displayName||'Miner')}</h2><span class="mut">${esc(user.email||'')}<br>ID: ${esc(user.uid.slice(0,8))}</span></div>
+<div class="card">${menu('Privacy Policy','privacy','check')}${menu('Terms &amp; Conditions','terms','check')}${menu('Help','help','friends')}</div><button class="btn alt" data-act="logout">Logout</button><button class="mut" data-act="askdelete" style="display:block;margin:16px auto;text-decoration:underline">Delete my account</button>`,
+privacy:()=>text('We use Google sign-in through Firebase. Google Firebase stores your name, email, profile photo link, points and mining session times.','Market prices are loaded from CoinGecko, which receives your IP address when you open the Wallet.','You can delete your account and points from the Profile screen.'),
+terms:()=>text('SABU points have no monetary value. They cannot be bought, sold, transferred or converted.','No token, price or exchange listing is promised.','This is a beta. Features may change. Automated or fake accounts may be removed.'),
+help:()=>text('Start a session, come back after 24 hours and claim your points.','Your phone does no cryptocurrency mining.','If sign-in fails, open this site directly in Chrome.')
+};
+const titles={home:'SABU NETWORK',activity:'Activity',wallet:'Wallet',friends:'Friends',profile:'Profile',privacy:'Privacy Policy',terms:'Terms',help:'Help'};
+function live(){const a=$('arc');if(!a||!data)return;const p=prog();a.style.strokeDashoffset=276.46*(1-p);$('time').textContent=fmtT(data.start?DAY*(1-p):DAY);$('earn').textContent='+'+(REWARD/1000*p).toFixed(5);
+if(p>=1){const b=document.querySelector('[data-act=claim]');if(b&&b.textContent==='Mining…')render()}}
+function render(){const main=['home','activity','wallet','friends','profile'];$('nav').hidden=!user;$('avatar').hidden=!user;
+$('left').innerHTML=!user||main.includes(page)?logo(36):`<button class="icon" data-go="profile" aria-label="Back">${ic('back')}</button>`;
+if(!user){$('title').textContent='SABU NETWORK';$('view').innerHTML=`<div class="card" style="text-align:center;margin-top:60px">${logo(72)}<h2 style="margin:14px 0 4px">Welcome to SABU</h2><p class="mut">Sign in to start mining points. Points have no monetary value.</p><button class="btn" data-act="login">Continue with Google</button><p class="mut">By continuing you agree that your name, email and points are stored in Google Firebase.</p></div>`;return}
+if(!data){$('view').innerHTML='<div class="empty">Loading your account…</div>';return}
+$('title').textContent=titles[page];$('avatar').innerHTML=user.photoURL?`<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:ic('profile');
+$('view').innerHTML=V[page]();$('nav').innerHTML=main.map(k=>`<button data-go="${k}" class="${k===page?'on':''}">${ic(k)}${k[0].toUpperCase()+k.slice(1)}</button>`).join('');live();if(page==='wallet'){drawMarket();if(Date.now()-at>60000)loadMarket()}}
+const fail=e=>{console.error(e);toast('Failed: '+(e.code||e.message))};
+const act={
+login:()=>A_.signInWithPopup(auth,new A_.GoogleAuthProvider()),
+logout:()=>A_.signOut(auth),
+start:()=>F.updateDoc(ref(),{start:F.serverTimestamp()}),
+async claim(){const b=F.writeBatch(db);b.update(ref(),{mined:F.increment(REWARD),start:null});b.set(F.doc(F.collection(ref(),'log')),{amount:REWARD,at:F.serverTimestamp()});await b.commit();toast('2.400 SABU added')},
+askdelete:()=>sheet('<h2>Delete account?</h2><p class="mut">Your points and history are removed permanently.</p><button class="btn" data-act="doDelete">Sign in again and delete</button><button class="btn alt" data-act="close">Cancel</button>'),
+async doDelete(){await A_.reauthenticateWithPopup(user,new A_.GoogleAuthProvider());const u=user;unsub.forEach(f=>f());unsub=[];const q=await F.getDocs(F.collection(ref(),'log'));for(const d of q.docs)await F.deleteDoc(d.ref);await F.deleteDoc(ref());await A_.deleteUser(u);close()},
+close};
+document.addEventListener('click',async e=>{if(e.target===$('sheet'))return close();const t=e.target.closest('[data-go],[data-act]');if(!t||t.disabled)return;
+if(t.dataset.go){page=t.dataset.go;render();scrollTo(0,0);return}if(working)return;working=true;try{await act[t.dataset.act]()}catch(x){fail(x)}working=false});
+A_.onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];user=u;data=null;hist=[];page='home';render();if(!u)return;
+try{const d=await F.getDoc(ref());if(!d.exists())await F.setDoc(ref(),{mined:0,start:null,createdAt:F.serverTimestamp()});
+unsub.push(F.onSnapshot(ref(),s=>{if(s.exists()){data=s.data({serverTimestamps:'estimate'});render()}},fail));
+unsub.push(F.onSnapshot(F.query(F.collection(ref(),'log'),F.orderBy('at','desc'),F.limit(50)),q=>{hist=q.docs.map(x=>x.data({serverTimestamps:'estimate'}));render()},fail))}catch(x){fail(x)}});
+setInterval(live,1000);
+</script></body></html>
